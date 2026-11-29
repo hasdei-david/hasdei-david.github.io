@@ -37,7 +37,7 @@ open(f'{site}/sw.js', 'w').write(f"""const V='hdn-{ver}';
 const FILES=['./','index.html','book.json','manifest.json','icon-192.png','icon-512.png',{','.join(repr('fonts/'+f+'.woff2') for f in FONTS)}];
 self.addEventListener('install',e=>{{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting()}});
 self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))));self.clients.claim()}});
-self.addEventListener('fetch',e=>{{e.respondWith(fetch(e.request).then(r=>{{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}}).catch(()=>caches.match(e.request)))}});
+self.addEventListener('fetch',e=>{{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request,{{cache:'no-cache'}}).then(r=>{{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}}).catch(()=>caches.match(e.request)))}});
 """)
 for lic in ('LICENSE-Shofar.txt', 'OFL-SuezOne.txt'): shutil.copy(f'{here}/fontsrc/{lic}', f'{site}/fonts/{lic}')
 for f in sorted(os.listdir(site)): 
