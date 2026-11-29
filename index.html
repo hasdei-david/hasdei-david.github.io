@@ -11,18 +11,19 @@
 /* VOICE: quiet and reverent, a sefer opened for learning, not an app shouting for attention
    IDEA: the printed book itself: running header with the fading dashed line, ◇◆◇ ornaments, grey-boxed commentator name
    PICTURE: home is the title page set large, then the five chumashim as a shelf of parsha tabs
-   COLOUR and TYPE: white page, ink #1b1e24, grey #7f7f7f, tekhelet #24436b as the one accent; night #121418. Assistant titles, David Libre text (both SIL OFL)
+   COLOUR and TYPE: white page, ink #1b1e24, grey #7f7f7f, tekhelet #24436b as the one accent; night #121418. Suez One titles (SIL OFL), Shofar text (GPL with font exception)
    LAYOUT: top bar; tree beside the text above 980px, a drawer below; one reading column of about 68 characters */
-@font-face{font-family:"David Libre";src:url(fonts/DavidLibre-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"David Libre";src:url(fonts/DavidLibre-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Assistant";src:url(fonts/Assistant-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Shofar";src:url(fonts/Shofar-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Shofar";src:url(fonts/Shofar-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Suez One";src:url(fonts/SuezOne-Regular.woff2) format("woff2");font-weight:400 900;font-display:swap}
 :root{color-scheme:light dark;
  --bg:light-dark(#ffffff,#121418);--panel:light-dark(#f4f5f7,#1a1d22);--ink:light-dark(#1b1e24,#e6e4df);
  --mute:light-dark(#6b6f76,#9a9ea6);--line:light-dark(#dcdfe4,#2c3038);--acc:light-dark(#24436b,#9fb9dd);
  --acc-soft:light-dark(#e7edf5,#1f2a3a);--mark:light-dark(#fff0b3,#5a4a12);--box:light-dark(#e6e6e6,#2a2d33);
- --fs:19px;--serif:"David Libre","David","Times New Roman",serif;--head:"Assistant","Arial Hebrew",Arial,sans-serif}
+ --fs:19px;--serif:"Shofar","David","Times New Roman",serif;--head:"Suez One","Shofar","Arial Hebrew",Arial,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+.brand,.cover h1,.book h2,h1.pt,.by,.res .loc,.pager a,.tree .bk>summary{font-synthesis:none}
 html{scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--serif);overflow-x:clip}
 button,input,select{font:inherit;color:inherit}

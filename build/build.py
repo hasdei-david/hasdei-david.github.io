@@ -8,7 +8,7 @@ data = json.load(open(os.path.join(site, 'book.json'), encoding='utf8'))
 # fonts: subset to the characters in use
 chars = set(open(os.path.join(site, 'book.json'), encoding='utf8').read()) | set(" אבגדהוזחטיכךלמםנןסעפףצץקרשת0123456789.,:;!?\"'()[]-–—/•◇◆…׳״־%+=*&#@abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
 open(os.path.join(here, 'chars.txt'), 'w', encoding='utf8').write(''.join(c for c in sorted(chars) if ord(c) >= 32))
-FONTS = ['DavidLibre-Regular', 'DavidLibre-Bold', 'Assistant-Bold']
+FONTS = ['Shofar-Regular', 'Shofar-Bold', 'SuezOne-Regular']
 for f in FONTS:
     subprocess.run(['pyftsubset', f'{here}/fontsrc/{f}.ttf', f'--text-file={here}/chars.txt', '--flavor=woff2', "--layout-features=*", f'--output-file={site}/fonts/{f}.woff2'], check=True, capture_output=True)
 app = open(os.path.join(here, 'app.html'), encoding='utf8').read()
@@ -39,6 +39,6 @@ self.addEventListener('install',e=>{{e.waitUntil(caches.open(V).then(c=>c.addAll
 self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))));self.clients.claim()}});
 self.addEventListener('fetch',e=>{{e.respondWith(fetch(e.request).then(r=>{{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}}).catch(()=>caches.match(e.request)))}});
 """)
-for lic in ('OFL-DavidLibre.txt', 'OFL-Assistant.txt'): shutil.copy(f'{here}/fontsrc/{lic}', f'{site}/fonts/{lic}')
+for lic in ('LICENSE-Shofar.txt', 'OFL-SuezOne.txt'): shutil.copy(f'{here}/fontsrc/{lic}', f'{site}/fonts/{lic}')
 for f in sorted(os.listdir(site)): 
     p = os.path.join(site, f); print(f, os.path.getsize(p) if os.path.isfile(p) else '')

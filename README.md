@@ -24,4 +24,4 @@ python3 build/build.py "path/to/book.docx" .
 
 ## פונטים
 
-David Libre ו־Assistant, שניהם ברישיון SIL Open Font License 1.1 (ראו `fonts/OFL-*.txt`).
+Shofar לטקסט (Yoram Gnat, רישיון GPL עם חריגת גופנים, שמתירה הטמעה באתרים ובמסמכים) ו־Suez One לכותרות (SIL Open Font License 1.1). הרישיונות בתיקייה `fonts`.
