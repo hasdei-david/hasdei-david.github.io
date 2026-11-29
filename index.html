@@ -65,7 +65,7 @@ main{padding:28px max(4vw,16px) 80px;min-height:80vh}
 .cover .sub{font:700 20px/1.4 var(--serif);margin:6px 0 18px}
 .cover .of{color:var(--mute);margin:0 0 6px}
 .cover ul{list-style:none;padding:0;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;font-size:19px;max-width:34em}
-.cover .ed{color:var(--mute);font-size:15px;margin-top:22px}
+.cover .ed{color:var(--ink);font:700 19px/1.5 var(--serif);margin-top:26px;text-wrap:balance}
 .links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:22px 0 8px}
 .shelf{display:grid;gap:16px;margin-top:28px}
 .book{border:1px solid var(--line);border-radius:14px;padding:16px 18px 18px;background:var(--bg)}
@@ -198,7 +198,7 @@ function markTree(){
 }
 
 function home(){
- const f=B.front, com=f.slice(2,7), eds=f.slice(7);
+ const f=B.front, com=f.slice(2,7), eds=f.slice(7).filter(l=>!/^(הבאה לדפוס|עימוד)/.test(l));
  let h=`<div class="col"><div class="cover"><h1>${esc(B.title)}</h1><div class="orn">◇◆◇</div>
  <p class="sub">${esc(f[0])}</p><p class="of">${esc(f[1])}</p><ul>${com.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
  <p class="ed">${eds.map(esc).join('<br>')}</p>
