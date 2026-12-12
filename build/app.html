@@ -127,7 +127,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px;border-to
  .top{flex-wrap:wrap;gap:8px}
  .q{order:5;flex-basis:100%;max-width:none}
  .brand{flex:1}
- #fsDown,#fsUp{display:none}
+ #fsDown,#fsUp{min-width:40px;padding:0 8px}
  :root{--fs:18px}
  .txt .li{grid-template-columns:1.6em minmax(0,1fr)}
 }
@@ -235,20 +235,20 @@ function page(title,list,notes){
 }
 
 /* search */
-const NIQ=/[֑-ׇ]/g;
-function norm(s){return s.replace(NIQ,'').replace(/[״“”„]/g,'"').replace(/[׳‘’`]/g,"'").replace(/[־]/g,' ').replace(/([א-ת])-([א-ת])/g,'$1$2').replace(/\s+/g,' ')}
+const NIQ=/[\u0591-\u05BD\u05BF-\u05C7]/,HEB=/[א-ת]/;
+/* one pass: normalized text plus, for each of its characters, the position in the raw text */
+function normMap(raw){let out='';const m=[];
+ for(let k=0;k<raw.length;k++){let c=raw[k];
+  if(c==='\u05BE'){if(/(^| )[א-ת]$/.test(out))continue;c=' '}else if(NIQ.test(c))continue; /* maqaf: joins a divine name like א־להים, otherwise separates words */
+  if(/[״“”„]/.test(c))c='"';else if(/[׳‘’`]/.test(c))c="'";
+  if(c==='-'&&HEB.test(out.slice(-1))){let j=k+1;while(j<raw.length&&NIQ.test(raw[j]))j++;if(HEB.test(raw[j]||''))continue}
+  if(/\s/.test(c)){c=' ';if(out.endsWith(' '))continue}
+  out+=c;m.push(k)}
+ return{n:out,m}}
+function norm(s){return normMap(s).n}
 function buildIdx(){
  IDX=[];
- P.forEach((pa,i)=>pa.sections.forEach((s,si)=>{let t='';s.blocks.forEach((b,bi)=>{if(b.k==='h')t=plain(b.h);const raw=plain(b.h);IDX.push({i,si,bi,by:s.by,t,raw,n:norm(raw)})})}));
-}
-function mapIdx(raw){ /* normalized position -> raw position */
- const m=[];let out='';
- for(let k=0;k<raw.length;k++){const c=raw[k];
-  if(/[֑-ׇ]/.test(c))continue;
-  if(c==='-'&&/[א-ת]/.test(raw[k-1]||'')&&/[א-ת]/.test(raw[k+1]||''))continue;
-  if(/\s/.test(c)&&/\s$/.test(out))continue;
-  out+=c;m.push(k)}
- return m;
+ P.forEach((pa,i)=>pa.sections.forEach((s,si)=>{let t='';s.blocks.forEach((b,bi)=>{if(b.k==='h')t=plain(b.h);const raw=plain(b.h);const nm=normMap(raw);IDX.push({i,si,bi,by:s.by,t,raw,n:nm.n,m:nm.m})})}));
 }
 let SR={q:'',b:'',p:'',c:'',shown:60};
 function search(){
@@ -267,7 +267,7 @@ function search(){
  const hits=IDX.filter(x=>(SR.b===''||String(P[x.i].bi)===SR.b)&&(SR.p===''||String(x.i)===SR.p)&&(SR.c===''||x.by===SR.c)&&x.n.includes(q));
  h+=`<p class="count">${hits.length?`נמצאו ${hits.length} פסקאות`:'לא נמצאו תוצאות'}</p><ul class="res">`;
  hits.slice(0,SR.shown).forEach(x=>{
-  const k=x.n.indexOf(q),m=mapIdx(x.raw),a=m[k],e=m[k+q.length-1]+1;
+  const k=x.n.indexOf(q),m=x.m,a=m[k],e=m[k+q.length-1]+1;
   let s=Math.max(0,a-90),en=Math.min(x.raw.length,e+120);
   while(s>0&&/\S/.test(x.raw[s-1]))s--;
   const snip=(s>0?'…':'')+esc(x.raw.slice(s,a))+'<mark>'+esc(x.raw.slice(a,e))+'</mark>'+esc(x.raw.slice(e,en))+(en<x.raw.length?'…':'');
@@ -321,10 +321,13 @@ function render(){
  markTree();
  const target=jumpTo||(m&&m[2]?h:null);jumpTo=null;
  if(target){const el=document.getElementById(target);if(el){el.scrollIntoView({block:'start'});if(target.split('-').length===3){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1800)}}}
- else if(!same&&view!=='search')window.scrollTo(0,0);
+ else if(!same&&view!=='search'){const y=/^#p\d+$/.test(location.hash)&&POS[location.hash];window.scrollTo(0,y||0)}
  document.title=(cur>=0?P[cur].name+' · ':'')+'חסדי דוד הנאמנים';
 }
 window.addEventListener('hashchange',render);
+/* remember where the reader stopped in each parsha */
+const POS=st.get('pos',{});let posT;
+addEventListener('scroll',()=>{clearTimeout(posT);posT=setTimeout(()=>{if(/^#p\d+$/.test(location.hash)){POS[location.hash]=Math.round(scrollY);st.set('pos',POS)}},300)},{passive:true});
 
 /* offline download */
 async function setupDownload(){

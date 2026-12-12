@@ -33,12 +33,8 @@ json.dump({'name': 'חסדי דוד הנאמנים', 'short_name': 'חסדי ד�
            'icons': [{'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png'}]},
           open(f'{site}/manifest.json', 'w', encoding='utf8'), ensure_ascii=False)
 ver = data['updated'] + '-' + str(os.path.getsize(f'{site}/book.json'))
-open(f'{site}/sw.js', 'w').write(f"""const V='hdn-{ver}';
-const FILES=['./','index.html','book.json','manifest.json','icon-192.png','icon-512.png',{','.join(repr('fonts/'+f+'.woff2') for f in FONTS)}];
-self.addEventListener('install',e=>{{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting()}});
-self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))));self.clients.claim()}});
-self.addEventListener('fetch',e=>{{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request,{{cache:'no-cache'}}).then(r=>{{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}}).catch(()=>caches.match(e.request)))}});
-""")
+SW = "self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting()});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))));self.clients.claim()});\nconst fallback=q=>caches.match(q,{ignoreSearch:true}).then(r=>r||(q.mode==='navigate'?caches.match('index.html'):Response.error()));\nself.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==location.origin)return;\n e.respondWith(new Promise(res=>{let done=false;const give=r=>{if(!done&&r){done=true;res(r)}};\n  const t=setTimeout(()=>caches.match(q,{ignoreSearch:true}).then(give),6000);\n  fetch(q,{cache:'no-cache'}).then(r=>{clearTimeout(t);if(r.ok&&r.type==='basic'){const c=r.clone();caches.open(V).then(x=>x.put(q,c))}give(r)})\n  .catch(()=>{clearTimeout(t);fallback(q).then(give)})}))});\n"
+open(f'{site}/sw.js', 'w').write(f"const V='hdn-{ver}';\nconst FILES=['./','index.html','book.json','manifest.json','icon-192.png','icon-512.png',{','.join(repr('fonts/'+f+'.woff2') for f in FONTS)}];\n" + SW)
 for lic in ('LICENSE-Shofar.txt', 'OFL-SuezOne.txt'): shutil.copy(f'{here}/fontsrc/{lic}', f'{site}/fonts/{lic}')
 for f in sorted(os.listdir(site)): 
     p = os.path.join(site, f); print(f, os.path.getsize(p) if os.path.isfile(p) else '')

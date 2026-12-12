@@ -16,7 +16,7 @@ for fid, body in re.findall(r'<w:footnote [^>]*w:id="(-?\d+)"[^>]*>(.*?)</w:foot
     if int(fid) < 1: continue
     FN[fid] = body
 
-TOK = re.compile(r'<w:t(?: [^>]*)?>([^<]*)</w:t>|<w:tab/>|<w:br/>|<w:noBreakHyphen/>|<w:footnoteReference w:id="(\d+)"/>')
+TOK = re.compile(r'<w:t(?: [^>]*)?>([^<]*)</w:t>|<w:tab/>|<w:br/>|<w:noBreakHyphen/>|<w:footnoteReference [^>]*?w:id="(\d+)"[^>]*/>')
 def is_bold(rpr):
     for tag in ('b', 'bCs'):
         m = re.search(r'<w:%s(?: w:val="([^"]*)")?/>' % tag, rpr)
