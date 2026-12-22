@@ -7,8 +7,11 @@ F = z.read('word/footnotes.xml').decode('utf8')
 N = z.read('word/numbering.xml').decode('utf8')
 
 def sty(p):
-    m = re.search(r'<w:pStyle w:val="([^"]*)"', p); return m.group(1) if m else '-'
-def plain(p): return ''.join(re.findall(r'<w:t[^>]*>([^<]*)</w:t>', p))
+    m = re.search(r'<w:pStyle w:val="([^"]*)"', p)
+    v = m.group(1) if m else '-'
+    return {'BookTitle': 'MHDBook', 'ParshaTitle': 'MHDParsha', 'CommentarySeparator': 'MHDSeparator',
+            'TOC1': 'MHDTOC1', 'TOC2': 'MHDTOC2'}.get(v, v)
+def plain(p): return ''.join(a or '-' for a in re.findall(r'<w:t[^>]*>([^<]*)</w:t>|<w:noBreakHyphen/>', p))
 
 # footnote bodies
 FN = {}
