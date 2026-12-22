@@ -1,4 +1,4 @@
-const V='hdn-2026-12-22-2031475';
+const V='hdn-2026-12-23-2012979';
 const FILES=['./','index.html','book.json','manifest.json','icon-192.png','icon-512.png','fonts/Shofar-Regular.woff2','fonts/Shofar-Bold.woff2','fonts/SuezOne-Regular.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))));self.clients.claim()});
