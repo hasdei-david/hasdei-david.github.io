@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.hasdei_david.twa",
+        "sha256_cert_fingerprints": ["29:56:4C:67:23:AE:24:E8:4E:C6:B0:C9:43:41:AA:A5:A9:F6:61:E4:68:FE:1C:2F:D6:45:27:1C:79:93:34:7A"]
+      }
+    }]
