@@ -89,6 +89,7 @@ section.sec{margin:34px 0 10px}
 .txt .li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:4px}
 .txt .li span:first-child{text-align:right}
 .txt .c{text-align:center}
+.txt .e{text-align:left;color:var(--mute);font-size:calc(var(--fs) - 2px)}
 .flash{background:var(--mark);transition:background 1.5s}
 sup.fn{font-size:.62em;line-height:0;color:var(--acc);cursor:pointer;padding:0 2px;font-family:Arial,sans-serif}
 sup.fn:hover{text-decoration:underline}
@@ -177,7 +178,7 @@ const pid=n=>'p'+(n+1);
 
 function tree(){
  const open=st.get('open',{});
- let h=`<div class="front"><a href="#home">שער הספר</a><a href="#intro">הקדמה</a><a href="#dedication">לעילוי נשמת</a></div><hr>`;
+ let h=`<div class="front"><a href="#home">שער הספר</a><a href="#dedication">לעילוי נשמת</a>`+introLinks('')+`</div><hr>`;
  B.books.forEach((bk,bi)=>{
   h+=`<details class="bk" data-b="${bi}"${open[bi]?' open':''}><summary>${esc(bk.name)}</summary>`;
   bk.parshiot.forEach(pa=>{
@@ -204,7 +205,7 @@ function home(){
  let h=`<div class="col"><div class="cover"><h1>${esc(B.title)}</h1><div class="orn">◇◆◇</div>
  <p class="sub">${esc(f[0])}</p><p class="of">${esc(f[1])}</p><ul>${com.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
  <p class="ed">${eds.map(esc).join('<br>')}</p>
- <div class="links">`+weeklyChips()+`<a class="chip" href="#intro">הקדמה</a><a class="chip" href="#dedication">לעילוי נשמת</a>`+(st.get('last',null)!=null&&P[st.get('last')]?`<a class="chip on" href="#${pid(st.get('last'))}">להמשיך ב${esc(P[st.get('last')].name)}</a>`:'')+`</div></div>
+ <div class="links">`+weeklyChips()+`<a class="chip" href="#dedication">לעילוי נשמת</a>`+introLinks('chip')+(st.get('last',null)!=null&&P[st.get('last')]?`<a class="chip on" href="#${pid(st.get('last'))}">להמשיך ב${esc(P[st.get('last')].name)}</a>`:'')+`</div></div>
  <div class="shelf">`+B.books.map(bk=>`<div class="book"><h2>${esc(bk.name)}</h2><div class="chips">`+bk.parshiot.map(pa=>`<a class="chip" href="#${pid(pa.i)}">${esc(pa.name.replace(/^פרשת /,''))}</a>`).join('')+`</div></div>`).join('')+`</div></div>`;
  return h;
 }
@@ -213,8 +214,10 @@ const WEEK='250906:48,250913:49,250920:50,250927:51,251004:52,251018:0,251025:1,
 function weekly(){const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,'').slice(2);
  for(const e of WEEK.split(',')){const[d,v]=e.split(':');if(d>=t)return v.split('.').map(Number).filter(i=>P[i])}return[]}
 function weeklyChips(){const w=weekly();return w.length?`<a class="chip on" href="#${pid(w[0])}">פרשת השבוע: ${w.map(i=>esc(P[i].name.replace(/^פרשת /,''))).join(' · ')}</a>`:''}
+function introId(i){return i?'intro-'+(i+1):'intro'}
+function introLinks(cls){return (B.intros||[]).map((x,i)=>`<a${cls?` class="${cls}"`:''} href="#${introId(i)}">${esc(x.title)}</a>`).join('')}
 function blocks(list){
- return list.map(b=>b.k==='h'?`<h3 class="ttl">${body(b.h)}</h3>`:b.k==='li'?`<div class="li"><span>${esc(b.l)}</span><span>${body(b.h)}</span></div>`:b.k==='c'?`<p class="c">${body(b.h)}</p>`:`<p>${body(b.h)}</p>`).join('');
+ return list.map(b=>b.k==='h'?`<h3 class="ttl">${body(b.h)}</h3>`:b.k==='li'?`<div class="li"><span>${esc(b.l)}</span><span>${body(b.h)}</span></div>`:b.k==='c'?`<p class="c">${body(b.h)}</p>`:b.k==='e'?`<p class="e">${body(b.h)}</p>`:`<p>${body(b.h)}</p>`).join('');
 }
 function notesList(ns,notes){
  if(!ns.length)return'';
@@ -318,7 +321,8 @@ function render(){
  let view,html;
  if(m&&P[+m[1]-1]){cur=+m[1]-1;view='p'+cur;if(view!==lastView)html=parsha(cur);st.set('last',cur)}
  else{cur=-1;view=h;
-  if(h==='intro')html=page('הקדמה',B.intro,B.introNotes);
+  const im=h.match(/^intro(?:-(\d+))?$/);
+  if(im&&(B.intros||[])[im[1]?+im[1]-1:0]){const x=B.intros[im[1]?+im[1]-1:0];html=page(x.title,x.blocks,x.notes)}
   else if(h==='dedication')html=page('לעילוי נשמת',B.dedication,B.dedicationNotes);
   else if(h==='search')html=search();
   else{view='home';html=home()}}

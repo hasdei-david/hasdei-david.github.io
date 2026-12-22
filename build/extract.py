@@ -84,7 +84,6 @@ def list_label(p):
 body = D[D.index('<w:body>'):]
 paras = re.findall(r'<w:p[ >].*?</w:p>', body, flags=re.S)
 idx_ded = next(i for i, p in enumerate(paras) if plain(p).strip().startswith('לעילוי נשמת'))
-idx_intro = next(i for i, p in enumerate(paras) if sty(p) == '2' and plain(p).strip() == 'הקדמה')
 idx_toc = next(i for i, p in enumerate(paras) if sty(p) == '2' and plain(p).strip() == 'תוכן העניינים')
 idx_body = next(i for i, p in enumerate(paras) if sty(p) == 'MHDBook')
 
@@ -92,16 +91,29 @@ def simple_blocks(rng, notes):
     out = []
     for p in rng:
         s = sty(p)
-        if s == 'MHDSeparator': continue
+        if s == 'MHDSeparator' or s.startswith('MHDTOC'): continue
         h = runs_html(p, notes)
         if not h: continue
+        if s == '4': out.append({'k': 'h', 'h': h}); continue
         jc = re.search(r'<w:jc w:val="(center|both|left|right|start|end)"/>', p)
-        out.append({'k': 'c' if jc and jc.group(1) == 'center' else 'p', 'h': h})
+        k = 'c' if jc and jc.group(1) == 'center' else ('e' if jc and jc.group(1) in ('left', 'end') else 'p')
+        out.append({'k': k, 'h': h})
     return out
 
 front_lines = [plain(p).strip() for p in paras[:idx_ded] if plain(p).strip() and sty(p) != 'MHDSeparator']
-ded_notes = []; ded = simple_blocks(paras[idx_ded:idx_intro], ded_notes)
-intro_notes = []; intro = simple_blocks(paras[idx_intro + 1:idx_toc], intro_notes)
+# front matter after the title page: dedication, then any number of titled sections (style heading 2),
+# skipping the table of contents wherever it sits
+chunks = [['', []]]
+for p in paras[idx_ded:idx_body]:
+    if sty(p) == '2':
+        chunks.append([plain(p).strip(), []]); continue
+    chunks[-1][1].append(p)
+ded_notes = []; ded = simple_blocks(chunks[0][1], ded_notes)
+intros = []
+for title, ps_ in chunks[1:]:
+    if title == 'תוכן העניינים': continue
+    n = []; bl = simple_blocks(ps_, n)
+    intros.append({'title': title, 'blocks': bl, 'notes': n})
 
 books = []; book = parsha = sec = None
 for p in paras[idx_body:]:
@@ -129,11 +141,11 @@ for b in books:
 data = {
     'title': front_lines[0], 'front': front_lines[1:],
     'dedication': ded, 'dedicationNotes': resolve(ded_notes),
-    'intro': intro, 'introNotes': resolve(intro_notes),
+    'intros': [{'title': x['title'], 'blocks': x['blocks'], 'notes': resolve(x['notes'])} for x in intros],
     'books': books,
     'updated': datetime.date.today().isoformat(),
 }
 json.dump(data, open(out, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 np = sum(len(b['parshiot']) for b in books); ns = sum(len(pa['sections']) for b in books for pa in b['parshiot'])
 nn = sum(len(pa['notes']) for b in books for pa in b['parshiot'])
-print(f'books {len(books)}, parshiot {np}, sections {ns}, notes {nn}, intro blocks {len(intro)}, dedication blocks {len(ded)}')
+print(f'books {len(books)}, parshiot {np}, sections {ns}, notes {nn}, intros {[(x['title'], len(x['blocks'])) for x in intros]}, dedication blocks {len(ded)}')
